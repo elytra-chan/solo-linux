@@ -1,0 +1,16 @@
+# Live-build temporary directories
+build/
+.build/
+chroot/
+binary/
+cache/
+local/
+
+# Build outputs and logs
+*.iso
+*.log
+*.sha256
+*.packages
+*.contents
+*.files
+*.zsync

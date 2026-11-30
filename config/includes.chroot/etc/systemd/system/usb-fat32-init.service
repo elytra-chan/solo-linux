@@ -1,0 +1,15 @@
+[Unit]
+Description=Initialize and Mount FAT32 Workspace Partition on USB
+DefaultDependencies=no
+After=local-fs.target systemd-udev-settle.service
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/usb-fat32-init.sh
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

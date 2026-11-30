@@ -1,0 +1,66 @@
+# Live / Sistema base
+live-boot
+systemd-sysv
+sudo
+dbus-user-session
+
+# X11 + Tkinter
+xserver-xorg-core
+xserver-xorg-input-all
+xserver-xorg-video-all
+xinit
+openbox
+x11-xserver-utils
+fonts-dejavu-core
+python3-tk
+
+# Audio y Camara
+pipewire
+pipewire-audio
+pipewire-pulse
+wireplumber
+alsa-utils
+libportaudio2
+libsndfile1
+ffmpeg
+v4l-utils
+libgl1
+libglib2.0-0
+
+# Red, Wi-Fi, Bluetooth, SSH y HTTPS
+network-manager
+wpasupplicant
+iw
+rfkill
+bluez
+bluetooth
+firmware-linux-free
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+openssh-client
+openssh-server
+ca-certificates
+openssl
+curl
+wget
+iproute2
+iputils-ping
+dnsutils
+
+# Discos y Python (incluye venv y compilacion ligera)
+parted
+fdisk
+dosfstools
+e2fsprogs
+ntfs-3g
+exfatprogs
+util-linux
+python3
+python3-pip
+python3-venv
+python3-dev
+gcc
+pkg-config

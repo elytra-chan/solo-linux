@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[0100-setup-system] Configuring live user, sudoers, permissions, and services..."
+
+# 1. Create live user if not present
+if ! id -u live >/dev/null 2>&1; then
+    useradd -m -s /bin/bash live
+fi
+
+# Add live user to hardware and system groups (only if group exists)
+for grp in sudo audio video plugdev netdev bluetooth dialout; do
+    if getent group "${grp}" >/dev/null 2>&1; then
+        usermod -aG "${grp}" live
+    fi
+done
+
+# 2. Passwordless sudo with SETENV allowed (required for sudo -E)
+mkdir -p /etc/sudoers.d
+cat <<'EOF' > /etc/sudoers.d/live-nopasswd
+Defaults:live !env_reset
+live ALL=(ALL) NOPASSWD: SETENV: ALL
+EOF
+chmod 0440 /etc/sudoers.d/live-nopasswd
+
+if command -v visudo >/dev/null 2>&1; then
+    visudo -c -f /etc/sudoers.d/live-nopasswd
+fi
+
+# 3. Ownership and executable permissions
+mkdir -p /home/live
+chown -R live:live /home/live
+
+if [ -f /home/live/.xinitrc ]; then
+    chmod +x /home/live/.xinitrc
+fi
+
+if ls /usr/local/bin/*.sh >/dev/null 2>&1; then
+    chmod +x /usr/local/bin/*.sh
+fi
+
+# 4. Enable systemd services
+systemctl enable usb-fat32-init.service
+systemctl enable NetworkManager.service
+systemctl enable bluetooth.service
+systemctl enable ssh.service
+
+# 5. Allow Xorg startx from autologin tty1
+mkdir -p /etc/X11
+cat <<'EOF' > /etc/X11/Xwrapper.config
+allowed_users=anybody
+needs_root_rights=yes
+EOF
+
+echo "[0100-setup-system] System configuration complete."

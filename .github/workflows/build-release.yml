@@ -1,0 +1,62 @@
+name: Build and Release SoloLinux Live ISO
+
+on:
+  push:
+    tags:
+      - 'build_*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release-iso:
+    name: Build Live ISO in Privileged Container
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build ISO using Debian Bookworm Docker Container
+        run: |
+          docker run --privileged --rm \
+            -v "${PWD}:/workspace" \
+            -w /workspace \
+            debian:bookworm bash -c "
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap xorriso squashfs-tools dosfstools mtools \
+                sfdisk parted util-linux git ca-certificates
+              chmod +x build.sh
+              ./build.sh
+            "
+
+      - name: Prepare Artifacts and SHA256 Checksum
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          ISO_NAME="sololinux-${TAG_NAME}.iso"
+          SHA_NAME="sololinux-${TAG_NAME}.iso.sha256"
+
+          mv live-image-amd64.hybrid.iso "${ISO_NAME}"
+          sha256sum "${ISO_NAME}" > "${SHA_NAME}"
+
+          echo "ISO_NAME=${ISO_NAME}" >> $GITHUB_ENV
+          echo "SHA_NAME=${SHA_NAME}" >> $GITHUB_ENV
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "SoloLinux ISO Release (${{ github.ref_name }})"
+          body: |
+            Automated build for SoloLinux Live USB ISO.
+            
+            - **Tag:** `${{ github.ref_name }}`
+            - **Base OS:** Debian 12 (Bookworm) amd64
+            - **Features:** Auto FAT32 partition, Python root runner, X11/Tkinter, Wi-Fi/BT/Audio drivers.
+          files: |
+            ${{ env.ISO_NAME }}
+            ${{ env.SHA_NAME }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
