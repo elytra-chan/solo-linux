@@ -15,6 +15,10 @@ echo "[1/3] Cleaning previous build artifacts..."
 lb clean --purge
 
 echo "[2/3] Configuring live-build for Debian Bookworm (amd64)..."
+chmod +x config/hooks/live/*.hook.chroot 2>/dev/null || true
+chmod +x config/includes.chroot/usr/local/bin/*.sh 2>/dev/null || true
+chmod +x config/includes.chroot/home/live/.xinitrc 2>/dev/null || true
+
 lb config \
     --distribution bookworm \
     --architectures amd64 \

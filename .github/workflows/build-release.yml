@@ -28,7 +28,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 live-build debootstrap xorriso squashfs-tools dosfstools mtools \
-                sfdisk parted util-linux git ca-certificates
+                fdisk parted util-linux git ca-certificates
               chmod +x build.sh
               ./build.sh
             "

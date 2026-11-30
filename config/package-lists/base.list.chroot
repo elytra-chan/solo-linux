@@ -53,6 +53,7 @@ dnsutils
 # Discos y Python (incluye venv y compilacion ligera)
 parted
 fdisk
+gdisk
 dosfstools
 e2fsprogs
 ntfs-3g
